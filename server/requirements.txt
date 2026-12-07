@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+aiosqlite
+pydantic-settings
+pyjwt
+passlib[bcrypt]
+pytest
+pytest-asyncio
+httpx
+pandas
+numpy
+matplotlib
+jupyter
