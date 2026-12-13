@@ -1,0 +1,16 @@
+from abc import ABC, abstractmethod
+from uuid import UUID
+
+from server.Models.user import User
+
+class I_User_Repository(ABC):
+    @abstractmethod
+    def get_user_(self, user_id: UUID) -> User | None: ...
+    @abstractmethod
+    def get_all_user_(self) -> list[User] | None: ...
+    @abstractmethod
+    def add_user_(self, user: User) -> None: ...
+    @abstractmethod
+    def update_user_(self, user: User) -> None: ...
+    @abstractmethod
+    def delete_user_(self, user_id: UUID) -> User | None: ...
