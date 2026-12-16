@@ -2,10 +2,10 @@ from uuid import UUID
 
 from server.Models.user import User
 
-from server.Schemas.user_schemas import User_out, User_in
+from server.Schemas.user_schemas import UserOut, UserIn
 
 
-def User_in_to_User(user_in: User_in, user_id: UUID) -> User:
+def User_in_to_User(user_in: UserIn, user_id: UUID) -> User:
     return User(
         id=user_id,
         username=user_in.username,
@@ -16,8 +16,8 @@ def User_in_to_User(user_in: User_in, user_id: UUID) -> User:
     )
 
 
-def User_to_User_out(user: User) -> User_out:
-    return User_out(
+def User_to_User_out(user: User) -> UserOut:
+    return UserOut(
         id=user.id,
         username=user.username,
         role=user.role,

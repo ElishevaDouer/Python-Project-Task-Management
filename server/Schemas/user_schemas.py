@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from server.Models import Enams
 
 
-class User_in (BaseModel):
+class UserIn (BaseModel):
     username: str
     password: str
     role: Enams.RoleEnum
@@ -13,7 +13,7 @@ class User_in (BaseModel):
 
 
 
-class User_out (BaseModel):
+class UserOut (BaseModel):
     id:UUID
     username: str
     role: Enams.RoleEnum

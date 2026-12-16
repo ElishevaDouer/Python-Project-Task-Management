@@ -1,0 +1,18 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel
+
+
+class ProjectIn(BaseModel):
+    project_name: str
+    description: str
+    admin_id: UUID
+
+
+class ProjectOut(BaseModel):
+    id: UUID
+    project_name: str
+    description: str
+    created_at: datetime
+    admin_id: UUID

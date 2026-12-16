@@ -1,22 +1,16 @@
-from dataclasses import Field
 from datetime import datetime
 
-from pydantic import BaseModel
 
-from server.Models.Enams import StatusEnum, PriorityEnum
-
-
-class Task(BaseModel):
-    id: int
-    project: int
+@dataclass
+class Task:
+    id: UUID
+    project_id: UUID
     title: str
     description: str
-    priority: PriorityEnum
-    status: StatusEnum
-    created_at: datetime = Field(default_factory=datetime.now)
+    priority: str
+    status: Enams.StatusEnum
+    created_at: datetime
     due_date: datetime
-    completed_at: datetime
-    developer: int
-
-
+    completed_at: Optional[datetime]
+    developer_id: UUID
 

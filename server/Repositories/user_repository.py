@@ -16,9 +16,8 @@ class User_Repository(I_User_Repository):
     def add_user_(self, user: User) -> User:
         self.session.add(self._to_row(user))
         self._commit(user.username)
-        if user:
-            return user
-        raise ValueError(status_code=410)
+        return user
+
 
     # ---------- הצגה ----------
     def get_user_(self, user_id: UUID) -> User | None:
@@ -47,7 +46,7 @@ class User_Repository(I_User_Repository):
     def delete_user_(self, user_id: UUID) -> None:
         row = self.session.get(UserRow, user_id)
         if row is None:
-            raise UserNotFound(user_id, status_code=503)
+            raise UserNotFound(user_id)
         self.session.delete(row)
         self.session.commit()
 
