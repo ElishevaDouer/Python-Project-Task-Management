@@ -1,4 +1,4 @@
-from server.Models.user import User, UserNotFound, UserAlreadyExists
+from server.Models.user import User, UserNotFound, UserAlreadyExists, UserInUse
 from server.Repositories.interfaces.interface_user_repository import I_User_Repository
 from uuid import UUID
 from sqlalchemy import select
@@ -48,7 +48,11 @@ class User_Repository(I_User_Repository):
         if row is None:
             raise UserNotFound(user_id)
         self.session.delete(row)
-        self.session.commit()
+        try:
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            raise UserInUse(user_id)
 
     # ---------- פנימי ----------
     def _commit(self, username: str) -> None:
