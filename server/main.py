@@ -5,12 +5,16 @@ from server.Controllers.auth_controller import auth_router
 from server.Controllers.user_controller import user_router
 from server.DB.database import engine
 from server.Exceptions.handlers import register_exception_handlers
+from server.Middleware.authentication_middleware import (
+    register_authentication_middleware,
+)
 from server.Repositories.orm import Base
 
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="Library API")
 register_exception_handlers(app)
+register_authentication_middleware(app)
 
 app.include_router(user_router())
 app.include_router(auth_router())
