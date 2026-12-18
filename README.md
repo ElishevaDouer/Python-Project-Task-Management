@@ -98,10 +98,12 @@ Python and a virtual environment are required.
 2. Install the packages required by the server and tests:
 
    ```powershell
-   python -m pip install fastapi uvicorn sqlalchemy bcrypt pytest httpx
+   python -m pip install fastapi uvicorn sqlalchemy bcrypt PyJWT pytest httpx python-dotenv
    ```
 
    The repository does not yet include a `requirements.txt` or `pyproject.toml`; a dependency manifest should be added later to manage and pin package versions.
+
+   Copy `.env.example` to `.env` and set `JWT_SECRET_KEY` to a long, random secret. The local `.env` file is ignored by Git and must not be committed. Set `COOKIE_SECURE=true` when serving over HTTPS; keep it `false` for local HTTP development.
 
 3. From the repository root, start the server:
 

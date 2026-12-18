@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
-from server.Controllers.user_controller import router as user_router
+from server.Controllers.user_controller import user_router
 from server.DB.dependencies import get_user_service
 from server.Exceptions.handlers import register_exception_handlers
 from server.Repositories.orm import Base

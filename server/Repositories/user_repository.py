@@ -12,6 +12,13 @@ class User_Repository(I_User_Repository):
     def __init__(self, session: Session):
         self.session = session
 
+    # ---------- התחברות ----------
+    def get_user_by_username(self, username: str) -> User | None:
+        row = self.session.scalars(
+            select(UserRow).where(UserRow.username == username)
+        ).first()
+        return self._to_entity(row) if row else None
+
     # ---------- הוספה ----------
     def add_user_(self, user: User) -> User:
         self.session.add(self._to_row(user))

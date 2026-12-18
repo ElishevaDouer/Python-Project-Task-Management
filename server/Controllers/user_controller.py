@@ -6,7 +6,7 @@ from server.Schemas.user_schemas import UserIn, UserOut
 from server.Services.user_service import User_Service
 
 
-def router() -> APIRouter:
+def user_router() -> APIRouter:
     router = APIRouter(prefix="/user")
 
     @router.get("/get/{user_id}", response_model=UserOut)

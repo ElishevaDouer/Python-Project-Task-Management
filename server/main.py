@@ -1,7 +1,8 @@
 import uvicorn
 from fastapi import FastAPI
 
-from server.Controllers.user_controller import router as user_router
+from server.Controllers.auth_controller import auth_router
+from server.Controllers.user_controller import user_router
 from server.DB.database import engine
 from server.Exceptions.handlers import register_exception_handlers
 from server.Repositories.orm import Base
@@ -12,6 +13,7 @@ app = FastAPI(title="Library API")
 register_exception_handlers(app)
 
 app.include_router(user_router())
+app.include_router(auth_router())
 
 if __name__ == "__main__":
     uvicorn.run("server.main:app", host="127.0.0.1", port=8000, reload=True)
