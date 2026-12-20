@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 from server.Models.task import Task
 from server.Repositories.orm import TaskRow
 from server.Schemas.task_schema import TaskIn, TaskOut
+from server.Models import Enams
 
 
 def Task_in_to_Task(task_in: TaskIn) -> Task:
@@ -13,7 +14,7 @@ def Task_in_to_Task(task_in: TaskIn) -> Task:
         title=task_in.title,
         description=task_in.description,
         priority=task_in.priority,
-        status=task_in.status,
+        status=Enams.StatusEnum.OPEN,
         created_at=datetime.now(),
         due_date=task_in.due_date,
         completed_at=None,

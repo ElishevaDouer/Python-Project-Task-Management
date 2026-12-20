@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
+from server.Models.Enams import StatusEnum
 from server.Models.task import Task
 
 
@@ -9,13 +10,36 @@ class I_Task_Repository(ABC):
     def get_task(self, task_id: UUID) -> Task | None: ...
 
     @abstractmethod
-    def get_all_task(self) -> list[Task] | None: ...
+    def get_all_task(self) -> list[Task]: ...
 
     @abstractmethod
-    def add_task(self, task: Task) -> None: ...
+    def get_tasks_by_project(self, project_id: UUID) -> list[Task]: ...
 
     @abstractmethod
-    def update_task(self, task: Task) -> None: ...
+    def get_tasks_by_developer(self, developer_id: UUID) -> list[Task]: ...
+
+    @abstractmethod
+    def get_unassigned_tasks(self) -> list[Task]: ...
+
+    @abstractmethod
+    def add_task(self, task: Task) -> Task: ...
+
+    @abstractmethod
+    def update_task(self, task: Task) -> Task: ...
+
+    @abstractmethod
+    def claim_task(self, task_id: UUID, developer_id: UUID) -> Task: ...
+
+    @abstractmethod
+    def transition_task(
+        self,
+        task_id: UUID,
+        actor_id: UUID,
+        expected_status: StatusEnum,
+        new_status: StatusEnum,
+        expected_developer_id: UUID | None = None,
+        comment: str | None = None,
+    ) -> Task: ...
 
     @abstractmethod
     def delete_task(self, task_id: UUID) -> Task | None: ...

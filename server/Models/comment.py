@@ -3,6 +3,11 @@ from datetime import datetime
 from uuid import UUID
 
 
+class CommentForbidden(Exception):
+    def __init__(self, task_id: UUID):
+        self.task_id = task_id
+
+
 @dataclass
 class Comment:
     id: UUID

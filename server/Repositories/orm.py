@@ -1,6 +1,6 @@
 from datetime import datetime
 from uuid import UUID
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, ForeignKey
 
 from server.Models import Enams
@@ -16,6 +16,8 @@ class UserRow(Base):
     role: Mapped[Enams.RoleEnum]
     name: Mapped[str]
     phone: Mapped[str]
+    projects: Mapped[list["ProjectRow"]] = relationship(back_populates="admin")
+    assigned_tasks: Mapped[list["TaskRow"]] = relationship(back_populates="developer")
 
 
 class ProjectRow(Base):
@@ -25,6 +27,8 @@ class ProjectRow(Base):
     description: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(DateTime)
     admin_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    admin: Mapped["UserRow"] = relationship(back_populates="projects")
+    tasks: Mapped[list["TaskRow"]] = relationship(back_populates="project")
 
 
 class TaskRow(Base):
@@ -37,8 +41,10 @@ class TaskRow(Base):
     status: Mapped[Enams.StatusEnum]
     created_at: Mapped[datetime] = mapped_column(DateTime)
     due_date: Mapped[datetime] = mapped_column(DateTime)
-    completed_at: Mapped[datetime] = mapped_column(DateTime)
-    developer_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    developer_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    project: Mapped["ProjectRow"] = relationship(back_populates="tasks")
+    developer: Mapped["UserRow | None"] = relationship(back_populates="assigned_tasks")
 
 
 class CommentRow(Base):

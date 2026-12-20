@@ -11,6 +11,7 @@ from server.Services.user_service import User_Service
 def user_router() -> APIRouter:
     router = APIRouter(
         prefix="/user",
+        tags=["User"],
         dependencies=[Depends(require_roles(RoleEnum.ADMIN))],
     )
 

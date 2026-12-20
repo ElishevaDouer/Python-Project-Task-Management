@@ -1,17 +1,21 @@
 from datetime import datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from server.Models.comment import Comment
 from server.Repositories.orm import CommentRow
 from server.Schemas.comment_schema import CommentIn, CommentOut
 
 
-def Comment_in_to_Comment(comment_in: CommentIn) -> Comment:
+def Comment_in_to_Comment(
+    comment_in: CommentIn,
+    task_id: UUID,
+    user_id: UUID,
+) -> Comment:
     return Comment(
         id=uuid4(),
         content=comment_in.content,
-        task_id=comment_in.task_id,
-        user_id=comment_in.user_id,
+        task_id=task_id,
+        user_id=user_id,
         created_at=datetime.now(),
     )
 

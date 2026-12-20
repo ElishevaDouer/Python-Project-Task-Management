@@ -11,7 +11,7 @@ from server.Services.project_service import Project_Service
 
 
 def project_router() -> APIRouter:
-    router = APIRouter(prefix="/projects")
+    router = APIRouter(prefix="/projects",tags=["Projects"])
 
     @router.get(
         "/get_all",
