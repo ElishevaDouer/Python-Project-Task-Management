@@ -6,6 +6,8 @@ from server.Models.project import (
     ProjectInUse,
     ProjectNotFound,
 )
+from server.Models.comment import CommentForbidden
+from server.Models.history_task import HistoryTaskForbidden
 from server.Models.task import (
     TaskActionForbidden,
     TaskAssignmentImmutable,
@@ -139,6 +141,26 @@ async def handle_task_invalid_transition(
     )
 
 
+async def handle_comment_forbidden(
+    _request: Request,
+    _exc: CommentForbidden,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={"detail": "Comment action forbidden"},
+    )
+
+
+async def handle_history_task_forbidden(
+    _request: Request,
+    _exc: HistoryTaskForbidden,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={"detail": "History action forbidden"},
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(UserNotFound, handle_user_not_found)
     app.add_exception_handler(UserAlreadyExists, handle_user_already_exists)
@@ -156,3 +178,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
     app.add_exception_handler(TaskActionForbidden, handle_task_action_forbidden)
     app.add_exception_handler(TaskInvalidTransition, handle_task_invalid_transition)
+    app.add_exception_handler(CommentForbidden, handle_comment_forbidden)
+    app.add_exception_handler(
+        HistoryTaskForbidden,
+        handle_history_task_forbidden,
+    )

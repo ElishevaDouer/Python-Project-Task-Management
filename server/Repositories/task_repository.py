@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -37,6 +37,41 @@ class Task_Repository(I_Task_Repository):
     def get_all_task(self) -> list[Task]:
         rows = self.session.scalars(select(TaskRow)).all()
         return [self._to_entity(row) for row in rows]
+    def get_filtered_tasks(
+        self,
+        search: str | None = None,
+        status: Enams.StatusEnum | None = None,
+        priority: Enams.PriorityEnum | None = None,
+        developer_id: UUID | None = None,
+        project_id: UUID | None = None,
+        due_date: date | None = None,
+    ) -> list[Task]:
+        statement = select(TaskRow)
+
+        if search:
+            text = f"%{search.strip()}%"
+            statement = statement.where(
+                or_(
+                    TaskRow.title.ilike(text),
+                    TaskRow.description.ilike(text),
+                )
+            )
+        if status is not None:
+            statement = statement.where(TaskRow.status == status)
+        if priority is not None:
+            statement = statement.where(TaskRow.priority == priority.value)
+        if developer_id is not None:
+            statement = statement.where(TaskRow.developer_id == developer_id)
+        if project_id is not None:
+            statement = statement.where(TaskRow.project_id == project_id)
+        if due_date is not None:
+            statement = statement.where(
+                func.date(TaskRow.due_date) == due_date.isoformat()
+            )
+
+        rows = self.session.scalars(statement).all()
+        return [self._to_entity(row) for row in rows]
+
 
     def get_tasks_by_project(self, project_id: UUID) -> list[Task]:
         rows = self.session.scalars(
@@ -70,6 +105,17 @@ class Task_Repository(I_Task_Repository):
         if row.developer_id != task.developer_id:
             raise TaskAssignmentImmutable(task.id)
         self._validate_references(task)
+
+        changes = []
+        if row.title != task.title:
+            changes.append((Enams.FieldsEnum.TITLE, row.title, task.title))
+        if row.description != task.description:
+            changes.append((Enams.FieldsEnum.DESCRIPTION, row.description, task.description))
+        if row.priority != task.priority:
+            changes.append((Enams.FieldsEnum.PRIORITY, str(row.priority), str(task.priority)))
+        if row.due_date != task.due_date:
+            changes.append((Enams.FieldsEnum.DUN_DATE, str(row.due_date), str(task.due_date)))
+
         row.project_id = task.project_id
         row.title = task.title
         row.description = task.description
@@ -79,6 +125,24 @@ class Task_Repository(I_Task_Repository):
         row.due_date = task.due_date
         row.completed_at = task.completed_at
         row.developer_id = task.developer_id
+
+        if changes:
+            project = self.session.get(ProjectRow, task.project_id)
+            now = datetime.now()
+            self.session.add_all(
+                [
+                    HistoryTasksRow(
+                        id=uuid4(),
+                        task_id=task.id,
+                        user_id=project.admin_id,
+                        field=field,
+                        old_value=old_value,
+                        new_value=new_value,
+                        created_at=now,
+                    )
+                    for field, old_value, new_value in changes
+                ]
+            )
         self._commit(task)
         return self._to_entity(row)
 

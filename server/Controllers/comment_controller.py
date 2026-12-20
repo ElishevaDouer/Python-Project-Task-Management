@@ -1,39 +1,39 @@
-from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends
 
+from server.Auth.auth_dependencies import get_current_user
+from server.DB.dependencies import get_comment_service
+from server.Models.user import User
 from server.Schemas.comment_schema import CommentIn, CommentOut
+from server.Services.comment_service import Comment_Service
 
 
-def router(service: Any) -> APIRouter:
-    router = APIRouter(prefix="/comment")
+def comment_router() -> APIRouter:
+    router = APIRouter(tags=["Comments"])
 
-    @router.get("/get/{comment_id}")
-    def get_comment(comment_id: UUID) -> CommentOut:
-        comment = service.get_comment(comment_id)
-        if comment is None:
-            raise HTTPException(status_code=404, detail="Comment not found")
-        return comment
+    @router.get(
+        "/task/{task_id}/comments",
+        response_model=list[CommentOut],
+    )
+    def get_task_comments(
+        task_id: UUID,
+        current_user: User = Depends(get_current_user),
+        service: Comment_Service = Depends(get_comment_service),
+    ) -> list[CommentOut]:
+        return service.get_comments_by_task(task_id, current_user)
 
-    @router.get("/get_all")
-    def get_all_comments() -> list[CommentOut]:
-        return service.get_all_comments()
-
-    @router.post("/add", status_code=201)
-    def add_comment(comment_in: CommentIn) -> CommentOut:
-        return service.add_comment(comment_in)
-
-    @router.put("/update/{comment_id}")
-    def update_comment(comment_id: UUID, comment_in: CommentIn) -> CommentOut:
-        comment = service.update_comment(comment_in, comment_id)
-        if comment is None:
-            raise HTTPException(status_code=404, detail="Comment not found")
-        return comment
-
-    @router.delete("/delete/{comment_id}", status_code=204)
-    def delete_comment(comment_id: UUID) -> Response:
-        service.delete_comment(comment_id)
-        return Response(status_code=204)
+    @router.post(
+        "/task/{task_id}/comments",
+        response_model=CommentOut,
+        status_code=201,
+    )
+    def add_task_comment(
+        task_id: UUID,
+        comment_in: CommentIn,
+        current_user: User = Depends(get_current_user),
+        service: Comment_Service = Depends(get_comment_service),
+    ) -> CommentOut:
+        return service.add_comment(task_id, comment_in, current_user)
 
     return router

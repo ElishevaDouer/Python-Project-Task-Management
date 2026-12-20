@@ -5,6 +5,11 @@ from uuid import UUID
 from server.Models import Enams
 
 
+class HistoryTaskForbidden(Exception):
+    def __init__(self, task_id: UUID):
+        self.task_id = task_id
+
+
 @dataclass
 class HistoryTask:
     id: UUID

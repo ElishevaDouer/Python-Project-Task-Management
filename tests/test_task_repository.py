@@ -107,6 +107,34 @@ def test_task_queries_by_project_developer_and_unassigned(db_session):
     assert repository.get_unassigned_tasks() == [unassigned]
 
 
+def test_filtered_tasks_apply_combined_search_and_filters(db_session):
+    _admin, developer, project = add_users_and_project(db_session)
+    repository = Task_Repository(db_session)
+    now = datetime.now().replace(hour=12, minute=0, second=0, microsecond=0)
+    matching = make_task(project.id, developer.id)
+    matching.title = "Fix login button"
+    matching.description = "Update authentication screen"
+    matching.priority = PriorityEnum.HIGH
+    matching.status = StatusEnum.IN_PROGRESS
+    matching.due_date = now + timedelta(days=3)
+    repository.add_task(matching)
+
+    non_matching = make_task(project.id)
+    non_matching.title = "Database backup"
+    repository.add_task(non_matching)
+
+    results = repository.get_filtered_tasks(
+        search="login",
+        status=StatusEnum.IN_PROGRESS,
+        priority=PriorityEnum.HIGH,
+        developer_id=developer.id,
+        project_id=project.id,
+        due_date=matching.due_date.date(),
+    )
+
+    assert results == [matching]
+
+
 def test_claim_task_assigns_developer_changes_status_and_writes_history(db_session):
     _admin, developer, project = add_users_and_project(db_session)
     repository = Task_Repository(db_session)

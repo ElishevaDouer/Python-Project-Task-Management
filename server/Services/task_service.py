@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import UUID
 
 from server.Models import Enams
@@ -30,6 +31,42 @@ class Task_Service:
     def get_all_tasks(self) -> list[TaskOut]:
         tasks = self.repo.get_all_task()
         return [Task_to_Task_out(task) for task in tasks]
+
+    def search_tasks(
+        self,
+        current_user: User,
+        search: str | None = None,
+        status: Enams.StatusEnum | None = None,
+        priority: Enams.PriorityEnum | None = None,
+        developer_id: UUID | None = None,
+        project_id: UUID | None = None,
+        due_date: date | None = None,
+    ) -> list[TaskOut]:
+        tasks = self.repo.get_filtered_tasks(
+            search=search,
+            status=status,
+            priority=priority,
+            developer_id=developer_id,
+            project_id=project_id,
+            due_date=due_date,
+        )
+
+        if current_user.role == RoleEnum.ADMIN:
+            visible_tasks = tasks
+        elif current_user.role == RoleEnum.DEVELOPER:
+            visible_tasks = [
+                task
+                for task in tasks
+                if task.developer_id == current_user.id
+                or (
+                    task.developer_id is None
+                    and task.status == Enams.StatusEnum.OPEN
+                )
+            ]
+        else:
+            visible_tasks = tasks
+
+        return [Task_to_Task_out(task) for task in visible_tasks]
 
     def get_tasks_by_project(self, project_id: UUID) -> list[TaskOut]:
         tasks = self.repo.get_tasks_by_project(project_id)

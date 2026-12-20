@@ -118,3 +118,18 @@ def test_return_route_requires_nonblank_comment():
         )
 
     assert response.status_code == 422
+
+
+def test_new_task_routes_are_available_alongside_old_routes():
+    developer = make_user(Enams.RoleEnum.DEVELOPER)
+    admin = make_user(Enams.RoleEnum.ADMIN)
+    service = WorkflowServiceStub()
+    task_id = uuid4()
+
+    with make_client(developer, service) as client:
+        assert client.post(f"/task/{task_id}/submit").status_code == 200
+        assert client.post(f"/task/submit/{task_id}").status_code == 200
+
+    with make_client(admin, service) as client:
+        assert client.post(f"/task/{task_id}/approve").status_code == 200
+        assert client.post(f"/task/approve/{task_id}").status_code == 200

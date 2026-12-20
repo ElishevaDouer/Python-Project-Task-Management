@@ -27,6 +27,44 @@ class InMemoryTaskRepository:
     def get_all_task(self):
         return list(self.tasks.values())
 
+    def get_filtered_tasks(
+        self,
+        search=None,
+        status=None,
+        priority=None,
+        developer_id=None,
+        project_id=None,
+        due_date=None,
+    ):
+        results = list(self.tasks.values())
+        if search:
+            text = search.lower()
+            results = [
+                task for task in results
+                if text in task.title.lower()
+                or text in task.description.lower()
+            ]
+        if status is not None:
+            results = [task for task in results if task.status == status]
+        if priority is not None:
+            results = [task for task in results if task.priority == priority]
+        if developer_id is not None:
+            results = [
+                task for task in results
+                if task.developer_id == developer_id
+            ]
+        if project_id is not None:
+            results = [
+                task for task in results
+                if task.project_id == project_id
+            ]
+        if due_date is not None:
+            results = [
+                task for task in results
+                if task.due_date.date() == due_date
+            ]
+        return results
+
     def get_tasks_by_project(self, project_id):
         return [
             task for task in self.tasks.values()
@@ -167,6 +205,38 @@ def test_task_queries_and_missing_task():
 
     with pytest.raises(TaskNotFound):
         service.get_task(uuid4())
+
+
+def test_search_tasks_combines_filters():
+    project_id = uuid4()
+    developer_id = uuid4()
+    matching = make_task(project_id, developer_id)
+    matching.title = "Fix login bug"
+    matching.priority = Enams.PriorityEnum.HIGH
+    matching.status = Enams.StatusEnum.IN_PROGRESS
+    matching.due_date = datetime.now() + timedelta(days=5)
+    repository = InMemoryTaskRepository([matching])
+    service = Task_Service(repository)
+    admin = User(
+        id=uuid4(),
+        username="search-admin",
+        password="test-password",
+        role=Enams.RoleEnum.ADMIN,
+        name="Search Admin",
+        phone="",
+    )
+
+    results = service.search_tasks(
+        current_user=admin,
+        search="login",
+        status=Enams.StatusEnum.IN_PROGRESS,
+        priority=Enams.PriorityEnum.HIGH,
+        developer_id=developer_id,
+        project_id=project_id,
+        due_date=matching.due_date.date(),
+    )
+
+    assert [task.id for task in results] == [matching.id]
 
 
 def test_claim_task_returns_assigned_task():
