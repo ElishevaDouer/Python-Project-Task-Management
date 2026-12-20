@@ -1,19 +1,19 @@
 # Project and Task Management System
 
-A system for managing projects, tasks, users, and task review workflows. The project is being developed incrementally: user management is currently the only entity implemented end to end; the remaining modules, user interface, and reports are planned for future stages.
+A system for managing projects, tasks, users, and task review workflows. The server already contains API, service, and repository modules for the core entities; the React client, reports, and Jupyter analysis are still planned.
 
 The full specification is available in [אפיון-מערכת.md](אפיון-מערכת.md). It describes the system requirements, target architecture, project structure, and implementation plan.
 
 ## Project Status
 
-**Current Phase: Phase 2 - Authentication and Authorization**
+**Current Phase: Server workflows implemented; client and analysis remain**
 
-Stage 1 established the stable user and database-session infrastructure. Stage 2 is now substantially implemented: users can log in and receive a JWT cookie, protected routes validate the token and expose the authenticated identity, and role-based authorization dependencies protect admin-only operations.
+The FastAPI server includes authentication and API workflows for users, projects, tasks, comments, and task history. The modules and tests are present, but implementation presence does not mean every business rule and role restriction has completed acceptance testing.
 
 **Implemented**
 
 - FastAPI-based API server.
-- Controller, Service, and Repository layers for users.
+- Controller, Service, Repository, model, and schema layers for users, projects, tasks, comments, and task history.
 - Pydantic schemas, SQLAlchemy models, and an SQLite database.
 - A separate database session per API request, closed when the request completes.
 - Password hashing with bcrypt.
@@ -23,24 +23,25 @@ Stage 1 established the stable user and database-session infrastructure. Stage 2
 - Role-based authorization dependencies for admin, developer, and viewer roles.
 - Authentication-middleware and role-authorization tests.
 - Centralized handling of user errors: user not found, duplicate username, and attempts to delete a referenced user.
-- Service, API, Repository, exception-handling, and session-lifecycle tests.
+- Password changes and resets through the existing admin user-update endpoint; no separate endpoints are required.
+- Project and task APIs, task claim/submission/approval/return/resume actions, comments, task history, and task search/filter endpoints.
+- Service, API, Repository, exception-handling, authorization, workflow, and session-lifecycle tests.
 
-**Remaining in Stage 2**
+**Remaining validation**
 
-- Password changes and resets are handled through the existing admin user-update endpoint; no separate endpoints are required.
+- Review and complete authorization and acceptance-test coverage for the existing server workflows.
 
 **Planned**
 
-- Complete project, task, comment, and task-history workflows.
 - A React and TypeScript user interface in Hebrew with right-to-left layout.
-- Search, filtering, basic reports, and Jupyter-based data analysis.
+- Basic reports and Jupyter-based data analysis. Task search and filtering are already available through the API.
 
 ## Architecture
 
 The server is designed as a layered modular monolith. Components run in a single FastAPI application and share an SQLite database:
 
 ```text
-Browser: React + TypeScript
+Browser: React + TypeScript (planned)
           │ HTTP / REST requests
           ▼
 FastAPI: Controllers / Routers
@@ -51,7 +52,7 @@ Repositories: SQLAlchemy data access
           ▼
 SQLite
 
-Jupyter Notebook ── local read-only access ──► SQLite
+Jupyter Notebook (planned) ── local read-only access ──► SQLite
 ```
 
 Server dependency direction: **Controller → Service → Repository → Database**.
@@ -69,20 +70,22 @@ Server dependency direction: **Controller → Service → Repository → Databas
 ```text
 server/
 ├── main.py
-├── Controllers/       # API routes
-├── DB/                # Database connection and session dependencies
+├── Auth/              # JWT authentication and role dependencies
+├── Controllers/       # Authentication and entity API routes
+├── DB/                # SQLite connection and request-scoped sessions
 ├── Exceptions/        # Centralized exception handlers
+├── Middleware/        # JWT authentication; request logging is not implemented
 ├── Models/            # Entities and enums
 ├── Repositories/      # ORM, interfaces, and data-access implementations
 ├── Schemas/           # Pydantic schemas
-└── Services/          # Business logic and mappers
+└── Services/          # Business logic and entity mappers
 
 tests/                  # pytest tests using a temporary SQLite database
 client/                 # React + TypeScript — planned
 notebooks/              # Jupyter notebooks — planned
 ```
 
-The `client/` and `notebooks/` directories are planned and have not yet been implemented. User and infrastructure tests are located under `tests/`.
+The `client/` and `notebooks/` directories are planned and have not yet been implemented. Server tests for users, projects, tasks, comments, task history, authorization, and infrastructure are located under `tests/`.
 
 ## Technologies
 
@@ -166,6 +169,8 @@ The user endpoints currently connected to the application are:
 
 These are the current code paths. The implementation plan describes a gradual transition to consistent REST-style paths.
 
+Other existing server routes include `/projects/get_all`, `/projects/add`, `/projects/get/{project_id}`, `/projects/update/{project_id}`, `/projects/delete/{project_id}`; task routes under `/task/` for listing, search/filter, claim, submit, approve, return, resume, and CRUD; and `/task/{task_id}/comments` and `/task/{task_id}/history`. There is currently no React client or reports endpoint.
+
 ## Running Tests
 
 Run from the repository root:
@@ -188,11 +193,11 @@ Tests use a temporary SQLite database and should not modify `server/DB/library.d
 
 ## Implementation Roadmap
 
-1. Stabilize and test the user and database-session infrastructure. **Completed**
-2. Implement authentication, JWT, and authorization. **Completed**
-3. Complete the project layers and workflows.
-4. Complete tasks, review workflows, comments, and history.
-5. Build a React client connected to the API.
-6. Add Jupyter data analysis and perform end-to-end testing.
+1. Stabilize the layered server and request-scoped database-session infrastructure. **Implemented**
+2. Implement authentication, JWT, and authorization dependencies. **Implemented; continue validating route-level coverage**
+3. Implement project API layers and workflows. **Implemented in the current server**
+4. Implement task, review, comment, and history API workflows. **Implemented in the current server**
+5. Build a React client connected to the API. **Planned**
+6. Add reports and Jupyter data analysis, then perform end-to-end testing. **Planned**
 
 See the [full system specification](אפיון-מערכת.md) for entity definitions, permissions, task status transitions, acceptance criteria, and phase details.
