@@ -6,6 +6,10 @@ The full specification is available in [אפיון-מערכת.md](אפיון-מ�
 
 ## Project Status
 
+**Current Phase: Phase 2 - Authentication and Authorization**
+
+Stage 1 established the stable user and database-session infrastructure. Stage 2 is now substantially implemented: users can log in and receive a JWT cookie, protected routes validate the token and expose the authenticated identity, and role-based authorization dependencies protect admin-only operations.
+
 **Implemented**
 
 - FastAPI-based API server.
@@ -13,13 +17,21 @@ The full specification is available in [אפיון-מערכת.md](אפיון-מ�
 - Pydantic schemas, SQLAlchemy models, and an SQLite database.
 - A separate database session per API request, closed when the request completes.
 - Password hashing with bcrypt.
+- JWT login, logout, and authenticated-user endpoints.
+- HttpOnly, SameSite=Strict access-token cookies.
+- Authentication middleware for protected routes.
+- Role-based authorization dependencies for admin, developer, and viewer roles.
+- Authentication-middleware and role-authorization tests.
 - Centralized handling of user errors: user not found, duplicate username, and attempts to delete a referenced user.
 - Service, API, Repository, exception-handling, and session-lifecycle tests.
+
+**Remaining in Stage 2**
+
+- Password changes and resets are handled through the existing admin user-update endpoint; no separate endpoints are required.
 
 **Planned**
 
 - Complete project, task, comment, and task-history workflows.
-- JWT-based authentication and authorization.
 - A React and TypeScript user interface in Hebrew with right-to-left layout.
 - Search, filtering, basic reports, and Jupyter-based data analysis.
 
@@ -105,17 +117,42 @@ Python and a virtual environment are required.
 
    Copy `.env.example` to `.env` and set `JWT_SECRET_KEY` to a long, random secret. The local `.env` file is ignored by Git and must not be committed. Set `COOKIE_SECURE=true` when serving over HTTPS; keep it `false` for local HTTP development.
 
-3. From the repository root, start the server:
+3. Optionally seed the initial administrator once:
+
+   ```dotenv
+   INITIAL_ADMIN_USERNAME=admin
+   INITIAL_ADMIN_PASSWORD=replace-with-a-long-random-password
+   INITIAL_ADMIN_NAME=System Administrator
+   INITIAL_ADMIN_PHONE=
+   ```
+
+   Run:
+
+   ```powershell
+   python -m server.seed_admin
+   ```
+
+   The seed command creates the administrator only when the username does not exist. It does not replace or change an existing account.
+
+4. From the repository root, start the server:
 
    ```powershell
    python -m uvicorn server.main:app --reload --host 127.0.0.1 --port 8000
    ```
 
-4. Interactive FastAPI documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+5. Interactive FastAPI documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
 On startup, the server creates missing tables from the ORM models. The SQLite database file is located at `server/DB/library.db`. Each computer running the project has its own independent local data.
 
 ## Existing API Endpoints
+
+The authentication endpoints currently connected to the application are:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/auth/login` | Authenticate a user and set the access-token cookie |
+| `POST` | `/auth/logout` | Clear the access-token cookie |
+| `GET` | `/auth/me` | Return the authenticated user's profile |
 
 The user endpoints currently connected to the application are:
 
@@ -144,12 +181,15 @@ Tests use a temporary SQLite database and should not modify `server/DB/library.d
 - Do not commit passwords, JWT keys, or other secrets.
 - Store sensitive values in local environment configuration that is not shared.
 - Store user passwords as hashes; never return them in API responses.
-- JWT, cookies, and authorization are described in the specification but are still planned and are not represented as implemented features here.
+- JWTs are delivered through HttpOnly cookies and validated by authentication middleware.
+- Protected operations additionally enforce role-based authorization in FastAPI dependencies.
+- Initial-administrator seeding is implemented.
+- Password changes and resets are performed only through the admin user-update flow.
 
 ## Implementation Roadmap
 
-1. Stabilize and test the user and database-session infrastructure.
-2. Implement authentication, JWT, and authorization.
+1. Stabilize and test the user and database-session infrastructure. **Completed**
+2. Implement authentication, JWT, and authorization. **Completed**
 3. Complete the project layers and workflows.
 4. Complete tasks, review workflows, comments, and history.
 5. Build a React client connected to the API.

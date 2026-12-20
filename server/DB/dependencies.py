@@ -2,10 +2,17 @@ from sqlalchemy.orm import Session
 from fastapi import Depends
 
 from server.DB.database import get_session
+from server.Repositories.project_repository import Project_Repository
 from server.Repositories.user_repository import User_Repository
+from server.Services.project_service import Project_Service
 from server.Services.user_service import User_Service
 
 
 def get_user_service(session: Session = Depends(get_session)) -> User_Service:
     repository = User_Repository(session)
     return User_Service(repository)
+
+
+def get_project_service(session: Session = Depends(get_session)) -> Project_Service:
+    repository = Project_Repository(session)
+    return Project_Service(repository)

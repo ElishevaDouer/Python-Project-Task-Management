@@ -7,7 +7,11 @@ from pydantic import BaseModel
 class ProjectIn(BaseModel):
     project_name: str
     description: str
-    admin_id: UUID
+
+
+class ProjectUpdate(BaseModel):
+    project_name: str | None = None
+    description: str | None = None
 
 
 class ProjectOut(BaseModel):

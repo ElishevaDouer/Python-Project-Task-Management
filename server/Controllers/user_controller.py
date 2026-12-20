@@ -1,13 +1,18 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, Response
 
+from server.Auth.auth_dependencies import require_roles
 from server.DB.dependencies import get_user_service
+from server.Models.Enams import RoleEnum
 from server.Schemas.user_schemas import UserIn, UserOut
 from server.Services.user_service import User_Service
 
 
 def user_router() -> APIRouter:
-    router = APIRouter(prefix="/user")
+    router = APIRouter(
+        prefix="/user",
+        dependencies=[Depends(require_roles(RoleEnum.ADMIN))],
+    )
 
     @router.get("/get/{user_id}", response_model=UserOut)
     def get_user(

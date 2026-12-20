@@ -14,3 +14,8 @@ if not JWT_SECRET_KEY:
     )
 
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+
+INITIAL_ADMIN_USERNAME = os.getenv("INITIAL_ADMIN_USERNAME")
+INITIAL_ADMIN_PASSWORD = os.getenv("INITIAL_ADMIN_PASSWORD")
+INITIAL_ADMIN_NAME = os.getenv("INITIAL_ADMIN_NAME", "Initial Administrator")
+INITIAL_ADMIN_PHONE = os.getenv("INITIAL_ADMIN_PHONE", "")
