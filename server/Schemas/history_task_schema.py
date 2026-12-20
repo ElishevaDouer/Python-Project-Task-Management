@@ -21,3 +21,6 @@ class HistoryTaskOut(BaseModel):
     old_value: str
     new_value: str
     created_at: datetime
+    user_name: str | None = None
+    old_display_value: str | None = None
+    new_display_value: str | None = None

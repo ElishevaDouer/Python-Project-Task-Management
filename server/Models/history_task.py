@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -19,3 +19,6 @@ class HistoryTask:
     old_value: str
     new_value: str
     created_at: datetime
+    user_name: str | None = field(default=None, compare=False)
+    old_display_value: str | None = field(default=None, compare=False)
+    new_display_value: str | None = field(default=None, compare=False)

@@ -93,9 +93,10 @@ class Task_Repository(I_Task_Repository):
 
     def add_task(self, task: Task) -> Task:
         self._validate_references(task)
-        self.session.add(self._to_row(task))
+        row = self._to_row(task)
+        self.session.add(row)
         self._commit(task)
-        return task
+        return self._to_entity(row)
 
     def update_task(self, task: Task) -> Task:
         row = self.session.get(TaskRow, task.id)
@@ -318,6 +319,7 @@ class Task_Repository(I_Task_Repository):
             due_date=row.due_date,
             completed_at=row.completed_at,
             developer_id=row.developer_id,
+            developer_name=row.developer.name if row.developer else None,
         )
 
     @staticmethod

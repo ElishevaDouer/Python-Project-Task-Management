@@ -19,4 +19,5 @@ def Project_to_Project_out(project: Project) -> ProjectOut:
         description=project.description,
         created_at=project.created_at,
         admin_id=project.admin_id,
+        admin_name=project.admin_name,
     )

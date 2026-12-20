@@ -44,7 +44,9 @@ def test_add_get_all_update_and_delete_project(db_session):
     created = repository.add_project(project)
 
     assert created == project
+    assert created.admin_name == "Test Admin"
     assert repository.get_project(project.id) == project
+    assert repository.get_project(project.id).admin_name == "Test Admin"
     assert repository.get_all_project() == [project]
 
     updated = Project(
@@ -57,6 +59,7 @@ def test_add_get_all_update_and_delete_project(db_session):
     saved = repository.update_project(updated)
 
     assert saved == updated
+    assert saved.admin_name == "Test Admin"
     assert repository.get_project(project.id) == updated
 
     deleted = repository.delete_project(project.id)

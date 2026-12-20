@@ -62,6 +62,9 @@ def test_admin_can_view_task_history():
         old_value="open",
         new_value="in_progress",
         created_at=datetime.now(),
+        user_name="מנהל מערכת",
+        old_display_value="פתוחה",
+        new_display_value="בעבודה",
     )
     service = HistoryTask_Service(
         HistoryRepositoryStub([record]),
@@ -72,6 +75,9 @@ def test_admin_can_view_task_history():
 
     assert len(result) == 1
     assert result[0].task_id == task.id
+    assert result[0].user_name == "מנהל מערכת"
+    assert result[0].old_display_value == "פתוחה"
+    assert result[0].new_display_value == "בעבודה"
 
 
 def test_assigned_developer_can_view_history():

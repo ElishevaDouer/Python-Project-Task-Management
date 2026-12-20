@@ -48,3 +48,4 @@ class TaskOut(BaseModel):
     due_date: datetime
     completed_at: Optional[datetime] = None
     developer_id: Optional[UUID] = None
+    developer_name: Optional[str] = None

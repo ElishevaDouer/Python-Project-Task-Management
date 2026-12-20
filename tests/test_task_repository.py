@@ -133,6 +133,7 @@ def test_filtered_tasks_apply_combined_search_and_filters(db_session):
     )
 
     assert results == [matching]
+    assert results[0].developer_name == "Task Developer"
 
 
 def test_claim_task_assigns_developer_changes_status_and_writes_history(db_session):

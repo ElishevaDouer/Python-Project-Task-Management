@@ -29,9 +29,10 @@ class Project_Repository(I_Project_Repository):
         return [self._to_entity(row) for row in rows]
 
     def add_project(self, project: Project) -> Project:
-        self.session.add(self._to_row(project))
+        row = self._to_row(project)
+        self.session.add(row)
         self._commit(project.project_name)
-        return project
+        return self._to_entity(row)
 
     def update_project(self, project: Project) -> Project:
         row = self.session.get(ProjectRow, project.id)
@@ -73,6 +74,7 @@ class Project_Repository(I_Project_Repository):
             description=row.description,
             created_at=row.created_at,
             admin_id=row.admin_id,
+            admin_name=row.admin.name,
         )
 
     @staticmethod

@@ -20,3 +20,4 @@ class ProjectOut(BaseModel):
     description: str
     created_at: datetime
     admin_id: UUID
+    admin_name: str | None = None

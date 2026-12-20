@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 from uuid import UUID
@@ -50,3 +50,4 @@ class Task:
     due_date: datetime
     completed_at: Optional[datetime] = None
     developer_id: Optional[UUID] = None
+    developer_name: Optional[str] = field(default=None, compare=False)

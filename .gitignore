@@ -21,6 +21,14 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
+# Frontend
+client/logs/
+client/*.log
+client/node_modules/
+client/dist/
+client/dist-ssr/
+client/*.local
+
 # IDE and operating system artifacts
 .idea/
 .vscode/

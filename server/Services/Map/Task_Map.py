@@ -34,6 +34,7 @@ def Task_row_to_Task(row: TaskRow) -> Task:
         due_date=row.due_date,
         completed_at=row.completed_at,
         developer_id=row.developer_id,
+        developer_name=row.developer.name if row.developer else None,
     )
 
 
@@ -64,4 +65,5 @@ def Task_to_Task_out(task: Task) -> TaskOut:
         due_date=task.due_date,
         completed_at=task.completed_at,
         developer_id=task.developer_id,
+        developer_name=task.developer_name,
     )

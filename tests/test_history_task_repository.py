@@ -84,6 +84,41 @@ def test_history_repository_returns_records_in_chronological_order(db_session):
         Enams.FieldsEnum.TITLE,
         Enams.FieldsEnum.STATUS,
     ]
+    assert all(record.user_name == "History Admin" for record in history)
+    assert history[1].old_display_value == "פתוחה"
+    assert history[1].new_display_value == "בעבודה"
+
+
+def test_history_repository_resolves_developer_ids_to_names(db_session):
+    _admin, task = create_history_context(db_session)
+    developer = UserRow(
+        id=uuid4(),
+        username=f"history-developer-{uuid4()}",
+        password="hashed",
+        role=Enams.RoleEnum.DEVELOPER,
+        name="History Developer",
+        phone="",
+    )
+    db_session.add(developer)
+    db_session.flush()
+    db_session.add(
+        HistoryTasksRow(
+            id=uuid4(),
+            task_id=task.id,
+            user_id=developer.id,
+            field=Enams.FieldsEnum.DEVELOPER,
+            old_value="unassigned",
+            new_value=str(developer.id),
+            created_at=datetime.now(),
+        )
+    )
+    db_session.commit()
+
+    [record] = HistoryTask_Repository(db_session).get_history_by_task(task.id)
+
+    assert record.user_name == "History Developer"
+    assert record.old_display_value == "לא משויך"
+    assert record.new_display_value == "History Developer"
 
 
 def test_history_repository_returns_empty_list_when_none_exist(db_session):

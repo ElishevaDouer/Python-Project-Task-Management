@@ -51,4 +51,7 @@ def HistoryTask_to_HistoryTask_out(history: HistoryTask) -> HistoryTaskOut:
         old_value=history.old_value,
         new_value=history.new_value,
         created_at=history.created_at,
+        user_name=history.user_name,
+        old_display_value=history.old_display_value,
+        new_display_value=history.new_display_value,
     )

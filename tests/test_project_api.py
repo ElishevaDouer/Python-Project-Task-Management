@@ -138,17 +138,29 @@ def test_viewer_cannot_create_update_or_delete_projects(project_client):
     ).status_code == 403
 
 
-def test_developer_cannot_read_or_manage_projects(project_client):
+def test_developer_can_read_but_not_manage_projects(project_client):
     client, _session_factory, _users = project_client
+    created = client.post("/projects/add", json=project_payload())
+    assert created.status_code == 201
+    project_id = created.json()["id"]
     headers = {"x-test-role": "developer"}
 
-    assert client.get("/projects/get_all", headers=headers).status_code == 403
+    assert client.get("/projects/get_all", headers=headers).status_code == 200
     assert client.get(
-        f"/projects/get/{uuid4()}", headers=headers
-    ).status_code == 403
+        f"/projects/get/{project_id}", headers=headers
+    ).status_code == 200
     assert client.post(
         "/projects/add",
         json=project_payload(),
+        headers=headers,
+    ).status_code == 403
+    assert client.put(
+        f"/projects/update/{project_id}",
+        json={"project_name": "Not allowed"},
+        headers=headers,
+    ).status_code == 403
+    assert client.delete(
+        f"/projects/delete/{project_id}",
         headers=headers,
     ).status_code == 403
 

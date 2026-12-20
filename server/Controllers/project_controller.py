@@ -16,7 +16,7 @@ def project_router() -> APIRouter:
     @router.get(
         "/get_all",
         response_model=list[ProjectOut],
-        dependencies=[Depends(require_roles(RoleEnum.ADMIN, RoleEnum.VIEWER)),],
+        dependencies=[Depends(require_roles(RoleEnum.ADMIN, RoleEnum.VIEWER, RoleEnum.DEVELOPER)),],
     )
     def get_all_projects(
         service: Project_Service = Depends(get_project_service),
@@ -40,7 +40,7 @@ def project_router() -> APIRouter:
         "/get/{project_id}",
         response_model=ProjectOut,
         dependencies=[
-            Depends(require_roles(RoleEnum.ADMIN, RoleEnum.VIEWER)),
+            Depends(require_roles(RoleEnum.ADMIN, RoleEnum.VIEWER, RoleEnum.DEVELOPER)),
         ],
     )
     def get_project(

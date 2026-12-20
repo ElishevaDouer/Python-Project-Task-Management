@@ -36,6 +36,7 @@ class Project_Service:
         current_user: User,
     ) -> ProjectOut:
         project = Project_in_to_Project(project_in, current_user.id)
+        project.admin_name = current_user.name
         created = self.repo.add_project(project)
         return Project_to_Project_out(created)
 

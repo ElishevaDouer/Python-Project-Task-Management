@@ -1,12 +1,12 @@
 # Project and Task Management System
 
-A system for managing projects, tasks, users, and task review workflows. The server already contains API, service, and repository modules for the core entities; the React client, reports, and Jupyter analysis are still planned.
+A system for managing projects, tasks, users, and task review workflows. The FastAPI server and Hebrew React client are implemented. Jupyter analysis and reports remain planned.
 
 The full specification is available in [אפיון-מערכת.md](אפיון-מערכת.md). It describes the system requirements, target architecture, project structure, and implementation plan.
 
 ## Project Status
 
-**Current Phase: Server workflows implemented; client and analysis remain**
+**Current Phase: Server workflows and React client implemented; Jupyter analysis remains**
 
 The FastAPI server includes authentication and API workflows for users, projects, tasks, comments, and task history. The modules and tests are present, but implementation presence does not mean every business rule and role restriction has completed acceptance testing.
 
@@ -31,17 +31,22 @@ The FastAPI server includes authentication and API workflows for users, projects
 
 - Review and complete authorization and acceptance-test coverage for the existing server workflows.
 
+**Client**
+
+- React and TypeScript in Hebrew with right-to-left layout.
+- Authentication through the FastAPI HttpOnly cookie.
+- Role-aware projects, tasks, users, comments, history, search, filtering, and workflow actions.
+
 **Planned**
 
-- A React and TypeScript user interface in Hebrew with right-to-left layout.
-- Basic reports and Jupyter-based data analysis. Task search and filtering are already available through the API.
+- Basic reports and Jupyter-based data analysis. Task search and filtering are available through the API.
 
 ## Architecture
 
 The server is designed as a layered modular monolith. Components run in a single FastAPI application and share an SQLite database:
 
 ```text
-Browser: React + TypeScript (planned)
+Browser: React + TypeScript
           │ HTTP / REST requests
           ▼
 FastAPI: Controllers / Routers
@@ -81,11 +86,11 @@ server/
 └── Services/          # Business logic and entity mappers
 
 tests/                  # pytest tests using a temporary SQLite database
-client/                 # React + TypeScript — planned
+client/                 # React + TypeScript Hebrew RTL client
 notebooks/              # Jupyter notebooks — planned
 ```
 
-The `client/` and `notebooks/` directories are planned and have not yet been implemented. Server tests for users, projects, tasks, comments, task history, authorization, and infrastructure are located under `tests/`.
+The `notebooks/` directory is planned and has not yet been implemented. Server tests for users, projects, tasks, comments, task history, authorization, and infrastructure are located under `tests/`.
 
 ## Technologies
 
@@ -96,7 +101,7 @@ The `client/` and `notebooks/` directories are planned and have not yet been imp
 - SQLite
 - bcrypt
 - pytest and FastAPI TestClient
-- React and TypeScript — planned
+- React, TypeScript, and Vite
 - Jupyter, Pandas, and NumPy — planned
 
 ## Local Installation and Development
@@ -145,6 +150,26 @@ Python and a virtual environment are required.
 
 5. Interactive FastAPI documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
+## React Client Development
+
+From the repository root:
+
+```powershell
+cd client
+npm install
+npm run dev -- --host 127.0.0.1
+```
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The Vite development server proxies `/api` requests to the FastAPI server on port `8000`.
+
+Client build and test commands:
+
+```powershell
+npm run build
+npm run test
+npm run lint
+```
+
 On startup, the server creates missing tables from the ORM models. The SQLite database file is located at `server/DB/library.db`. Each computer running the project has its own independent local data.
 
 ## Existing API Endpoints
@@ -169,7 +194,7 @@ The user endpoints currently connected to the application are:
 
 These are the current code paths. The implementation plan describes a gradual transition to consistent REST-style paths.
 
-Other existing server routes include `/projects/get_all`, `/projects/add`, `/projects/get/{project_id}`, `/projects/update/{project_id}`, `/projects/delete/{project_id}`; task routes under `/task/` for listing, search/filter, claim, submit, approve, return, resume, and CRUD; and `/task/{task_id}/comments` and `/task/{task_id}/history`. There is currently no React client or reports endpoint.
+Other existing server routes include `/projects/get_all`, `/projects/add`, `/projects/get/{project_id}`, `/projects/update/{project_id}`, `/projects/delete/{project_id}`; task routes under `/task/` for listing, search/filter, claim, submit, approve, return, resume, and CRUD; and `/task/{task_id}/comments` and `/task/{task_id}/history`. There is currently no reports endpoint.
 
 ## Running Tests
 
@@ -197,7 +222,7 @@ Tests use a temporary SQLite database and should not modify `server/DB/library.d
 2. Implement authentication, JWT, and authorization dependencies. **Implemented; continue validating route-level coverage**
 3. Implement project API layers and workflows. **Implemented in the current server**
 4. Implement task, review, comment, and history API workflows. **Implemented in the current server**
-5. Build a React client connected to the API. **Planned**
+5. Build a React client connected to the API. **Implemented**
 6. Add reports and Jupyter data analysis, then perform end-to-end testing. **Planned**
 
 See the [full system specification](אפיון-מערכת.md) for entity definitions, permissions, task status transitions, acceptance criteria, and phase details.
